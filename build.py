@@ -322,8 +322,18 @@ def after_care():
             '<p class="small">이틀이 지나도 점점 심해지거나, 열·붓기·저림이 새로 생기면 연락 주세요.</p></section>')
 
 
+def herb_check(info):
+    """홈페이지 '내 몸 상태 체크'로 연결 (2026-12-22 원장 요청, 모든 페이지). clinic.json 의 herb 가 비어 있으면 숨김"""
+    if not info.get("herb"):
+        return ""
+    return ('<section id="herb" class="calm"><h2>나에게 맞는 한약이 궁금하다면</h2>'
+            '<p>최근 몸의 변화를 골라 보며 <b>내 몸 상태를 간단히 체크</b>해 보세요. 이름이나 연락처는 적지 않습니다.</p>'
+            '<p class="small">체크 후 나오는 <b>고유코드</b>를 캡처해 내원 때 보여 주세요. 처방은 진찰 후 정해집니다.</p>'
+            f'<div class="actions"><a class="btn primary" href="{e(info["herb"])}" target="_blank" rel="noopener">내 몸 상태 체크하기</a></div></section>')
+
+
 def clinic_info():
-    """clinic.json: {"tel": "...", "booking": "https://...", "map": "https://..."} 비어 있으면 버튼을 숨김"""
+    """clinic.json: {"tel": "...", "booking": "https://...", "map": "https://...", "herb": "https://..."} 비어 있으면 버튼을 숨김"""
     f = Path(os.environ.get("CLINIC_JSON", ROOT / "clinic.json"))
     return json.loads(f.read_text()) if f.exists() else {}
 
@@ -410,6 +420,7 @@ def page(d, css_v):
                    '<p class="note">진료 때 알려 드린 시기의 운동만 해 주세요. 하다가 아프거나 저림이 심해지면 바로 멈추세요.</p>'
                    f'<div class="legend">{legend}</div>'
                    + "".join(card(x, "rh") for x in d["rh"]) + '</section>')
+    sec.append(herb_check(info))
     if d["red"]:
         sec.append('<section id="call" class="red"><h2>이럴 땐 바로 연락하거나 병원에 가세요</h2><ul>'
                    + "".join(f"<li>{e(x)}</li>" for x in d["red"]) + '</ul>' + actions(info, "red-act") + '</section>')
